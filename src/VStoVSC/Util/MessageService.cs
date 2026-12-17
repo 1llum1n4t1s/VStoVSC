@@ -2,13 +2,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
-using MsBox.Avalonia;
-using MsBox.Avalonia.Enums;
+using VStoVSC.View;
 
 namespace VStoVSC.Util;
 
 /// <summary>
-/// メッセージボックス表示を一元管理するサービスクラス (MessageBox.Avalonia 使用)
+/// メッセージボックス表示を一元管理するサービスクラス (表示は <see cref="MessageDialog"/>)
 /// </summary>
 public static class MessageService
 {
@@ -32,25 +31,37 @@ public static class MessageService
         return desktop.MainWindow;
     }
 
-    private static async Task ShowMessageAsync(string message, string title, Icon icon, LogLevel logLevel = LogLevel.Info)
+    private static async Task ShowMessageAsync(string message, string title, string kind, LogLevel logLevel = LogLevel.Info)
     {
-        Logger.Log($"{icon}メッセージ表示: {title} - {message}", logLevel);
+        Logger.Log($"{kind}メッセージ表示: {title} - {message}", logLevel);
         var window = await GetActiveWindowAsync();
-        var box = MessageBoxManager.GetMessageBoxStandard(title, message, ButtonEnum.Ok, icon);
-        if (window != null)
-            await box.ShowWindowDialogAsync(window);
-        else
-            await box.ShowAsync();
+        await ShowDialogAsync(new MessageDialog(title, message, isQuestion: false), window);
+    }
+
+    /// <summary>
+    /// 親があればモーダル、無ければ単独の窓として表示し、閉じられるまで待つ。「はい」で閉じた場合だけ true。
+    /// </summary>
+    private static async Task<bool> ShowDialogAsync(MessageDialog dialog, Window? owner)
+    {
+        if (owner != null)
+            return await dialog.ShowDialog<bool>(owner);
+
+        var closed = new TaskCompletionSource();
+        dialog.Closed += (_, _) => closed.TrySetResult();
+        dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        dialog.Show();
+        await closed.Task;
+        return dialog.Confirmed;
     }
 
     public static Task ShowError(string message, string? title = null)
-        => ShowMessageAsync(message, title ?? App.Text("Dialog.Error"), Icon.Error, LogLevel.Error);
+        => ShowMessageAsync(message, title ?? App.Text("Dialog.Error"), "Error", LogLevel.Error);
 
     public static Task ShowInfo(string message, string? title = null)
-        => ShowMessageAsync(message, title ?? App.Text("Dialog.Info"), Icon.Info);
+        => ShowMessageAsync(message, title ?? App.Text("Dialog.Info"), "Info");
 
     public static Task ShowWarning(string message, string? title = null)
-        => ShowMessageAsync(message, title ?? App.Text("Dialog.Warning"), Icon.Warning, LogLevel.Warning);
+        => ShowMessageAsync(message, title ?? App.Text("Dialog.Warning"), "Warning", LogLevel.Warning);
 
     public static async Task ShowException(string context, Exception ex, string? title = null)
     {
@@ -58,15 +69,11 @@ public static class MessageService
         var message = $"{context}\n\n{ex.Message}";
         title ??= App.Text("Dialog.Error");
         var window = await GetActiveWindowAsync();
-        var box = MessageBoxManager.GetMessageBoxStandard(title, message, ButtonEnum.Ok, Icon.Error);
-        if (window != null)
-            await box.ShowWindowDialogAsync(window);
-        else
-            await box.ShowAsync();
+        await ShowDialogAsync(new MessageDialog(title, message, isQuestion: false), window);
     }
 
     public static Task ShowSuccess(string message, string? title = null)
-        => ShowMessageAsync(message, title ?? App.Text("Dialog.Completed"), Icon.Success);
+        => ShowMessageAsync(message, title ?? App.Text("Dialog.Completed"), "Success");
 
     /// <summary>
     /// はい/いいえの確認ダイアログを表示する
@@ -74,12 +81,6 @@ public static class MessageService
     public static async Task<bool> ShowYesNoQuestionAsync(string message, string title, Window? parentWindow = null)
     {
         parentWindow ??= await GetActiveWindowAsync();
-        var box = MessageBoxManager.GetMessageBoxStandard(title, message, ButtonEnum.YesNo, Icon.Question);
-        ButtonResult result;
-        if (parentWindow != null)
-            result = await box.ShowWindowDialogAsync(parentWindow);
-        else
-            result = await box.ShowAsync();
-        return result == ButtonResult.Yes;
+        return await ShowDialogAsync(new MessageDialog(title, message, isQuestion: true), parentWindow);
     }
 }

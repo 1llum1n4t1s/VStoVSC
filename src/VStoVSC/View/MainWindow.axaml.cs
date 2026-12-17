@@ -22,6 +22,7 @@ public partial class MainWindow : Window
         try
         {
             InitializeComponent();
+            Util.AcrylicFallbackHelper.Attach(this);
             _dropOverlay = this.FindControl<Border>("DropOverlay");
             _accentOverlay = this.FindControl<Border>("AccentOverlay");
             ApplyAccentOverlay();

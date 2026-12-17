@@ -34,6 +34,9 @@
             </ExperimentalAcrylicBorder.Material>
         </ExperimentalAcrylicBorder>
 
+        <!--  テーマ色の膜。透け具合は Lhamiel と揃える  -->
+        <Border Background="{DynamicResource Brush.Window}" IsHitTestVisible="False" Opacity="0.5" />
+
         <!-- アクセントカラーオーバーレイ -->
         <Border
             x:Name="AccentOverlay"

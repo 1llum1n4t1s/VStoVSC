@@ -1,0 +1,122 @@
+<Window
+    x:Class="VStoVSC.View.MessageDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="420"
+    MaxHeight="600"
+    Background="Transparent"
+    CanResize="False"
+    ExtendClientAreaTitleBarHeightHint="32"
+    ExtendClientAreaToDecorationsHint="True"
+    SizeToContent="Height"
+    TransparencyLevelHint="AcrylicBlur"
+    WindowDecorations="BorderOnly"
+    WindowStartupLocation="CenterOwner">
+
+    <Window.Styles>
+        <Style Selector="Button.dialogAction">
+            <Setter Property="MinWidth" Value="100" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.dialogClose">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.dialogClose:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#C42B1C" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Window.Styles>
+
+    <Panel>
+        <ExperimentalAcrylicBorder IsHitTestVisible="False">
+            <ExperimentalAcrylicBorder.Material>
+                <ExperimentalAcrylicMaterial
+                    BackgroundSource="Digger"
+                    TintColor="{DynamicResource Color.Window}" />
+            </ExperimentalAcrylicBorder.Material>
+        </ExperimentalAcrylicBorder>
+        <!--  テーマ色の膜。透け具合は Lhamiel と揃える  -->
+        <Border Background="{DynamicResource Brush.Window}" IsHitTestVisible="False" Opacity="0.5" />
+
+        <Grid RowDefinitions="32,*">
+            <Grid x:Name="TitleBar" Background="Transparent" ColumnDefinitions="*,Auto">
+                <TextBlock
+                    x:Name="Caption"
+                    Margin="16,0,10,0"
+                    VerticalAlignment="Center"
+                    FontSize="12.5"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource Brush.FG1}"
+                    IsHitTestVisible="False"
+                    TextTrimming="CharacterEllipsis" />
+                <Button
+                    x:Name="CloseButton"
+                    Grid.Column="1"
+                    AutomationProperties.Name="{DynamicResource Text.Close}"
+                    Classes="dialogClose">
+                    <PathIcon
+                        Width="10"
+                        Height="10"
+                        Data="M0,0 L1,0 L10,9 L10,10 L9,10 L0,1 Z M9,0 L10,0 L10,1 L1,10 L0,10 L0,9 Z" />
+                </Button>
+            </Grid>
+
+            <Border
+                x:Name="Surface"
+                Grid.Row="1"
+                Margin="6,0,6,6"
+                Background="{DynamicResource Brush.Container}"
+                BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="1"
+                CornerRadius="14">
+                <Grid RowDefinitions="*,Auto">
+                    <ScrollViewer
+                        Margin="24,22,24,20"
+                        MaxHeight="420"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+                        <SelectableTextBlock
+                            x:Name="MessageText"
+                            FontSize="14"
+                            Foreground="{DynamicResource Brush.FG1}"
+                            TextWrapping="Wrap" />
+                    </ScrollViewer>
+
+                    <StackPanel
+                        Grid.Row="1"
+                        Margin="24,14"
+                        HorizontalAlignment="Right"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Button
+                            x:Name="OkButton"
+                            Classes="dialogAction"
+                            Content="{DynamicResource Text.Dialog.OK}"
+                            IsCancel="True"
+                            IsDefault="True" />
+                        <Button
+                            x:Name="YesButton"
+                            Classes="dialogAction"
+                            Content="{DynamicResource Text.Dialog.Yes}"
+                            IsDefault="True"
+                            IsVisible="False" />
+                        <Button
+                            x:Name="NoButton"
+                            Classes="dialogAction"
+                            Content="{DynamicResource Text.Dialog.No}"
+                            IsCancel="True"
+                            IsVisible="False" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Panel>
+</Window>
