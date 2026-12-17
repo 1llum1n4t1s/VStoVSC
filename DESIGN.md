@@ -10,6 +10,7 @@ Windows 上で Visual Studio の `.sln` / `.slnx` を読み、ソリューショ
 | --- | --- |
 | `Program` / `App` | Velopack を UI より先に初期化し、ウィンドウ・テーマ・ロケール・更新ダイアログを管理する。Windows のショートカット移行も起動経路に含む。 |
 | `View/MainWindow` / `MainWindowViewModel` | ドロップとファイル選択を変換要求へ統合し、入力検証・再入防止・確認と結果表示を担う。破棄時に静的更新イベントを解除する。 |
+| `Util/MessageService` / `View/MessageDialog` | 通知と確認を共通の枠（独自タイトルバーと面）の窓で表示する。確認は「はい」だけが true で、「いいえ」・Esc・×は false。アクリルが効かない環境は `AcrylicFallbackHelper` で不透明背景にする。 |
 | `IFilePickerService` / `FilePickerService` | Avalonia の StorageProvider を介して単一のローカルソリューションを選ぶ。キャンセルは null、ローカルパスを取得できない選択は例外になる。 |
 | `Util/VSCodeGenerator` | MSBuild 検出、ソリューション解析、プロジェクト評価、JSON 生成とファイル反映を担う。結果は `VSCodeGenerationResult` の書き込み状態・警告で返す。 |
 | `Settings` / `SettingsManager` / `Logger` | `%LOCALAPPDATA%/VStoVSC` の設定とログを扱う。設定は排他付き変更とスナップショット読み取り、保存は一時ファイルからの置換を使う。 |

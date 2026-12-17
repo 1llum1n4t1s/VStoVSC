@@ -185,6 +185,7 @@ foreach ($runtime in $Runtimes) {
             --icon (Join-Path 'src' 'VStoVSC' 'icon' 'app.ico') `
             --packDir $publishDir `
             --outputDir $ArtifactsDir `
+            --runtime $runtime `
             --channel $config.Channel `
             --shortcuts 'StartMenuRoot,Desktop' `
             --signTemplate $SignTemplate
